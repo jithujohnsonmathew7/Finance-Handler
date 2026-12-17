@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { assertMemberChange, canViewExpense, resolveRole } from './permissions';
+import { DEFAULT_CATEGORIES, type InstituteConfig } from './types';
+
+const config: InstituteConfig = {
+  schemaVersion: 1,
+  name: 'Parish',
+  address: '',
+  contactEmail: '',
+  currency: 'INR',
+  status: 'active',
+  createdAt: '',
+  updatedAt: '',
+  categories: DEFAULT_CATEGORIES,
+  retainOriginals: true,
+  logoFileId: null,
+  folders: { expenses: 'e', receipts: 'r', reports: 'p', notifications: 'n', audit: 'a' },
+  members: [
+    { email: 'Admin@Example.com', name: 'Ada', role: 'ADMIN', status: 'active', addedAt: '' },
+    { email: 'finance@example.com', name: 'Fin', role: 'FINANCE_HEAD', status: 'active', addedAt: '' },
+    { email: 'old@example.com', name: 'Old', role: 'USER', status: 'inactive', addedAt: '' },
+  ],
+};
+
+describe('roles', () => {
+  it('resolves institute roles and platform admins', () => {
+    expect(resolveRole('admin@example.com', config, [])).toBe('ADMIN');
+    expect(resolveRole('finance@example.com', config, [])).toBe('FINANCE_HEAD');
+    expect(resolveRole('guest@example.com', config, [])).toBe('USER');
+    expect(resolveRole('old@example.com', config, [])).toBe('BLOCKED');
+    expect(resolveRole('owner@example.com', config, ['owner@example.com'])).toBe('ADMIN');
+  });
+
+  it('keeps the last admin', () => {
+    expect(assertMemberChange(config.members, 'admin@example.com', { role: 'USER' })).toMatch(/at least one/);
+    expect(assertMemberChange(config.members, 'finance@example.com', 'remove')).toBeNull();
+  });
+
+  it('lets members see only their own expenses', () => {
+    const expense = { submittedBy: { email: 'member@example.com', name: 'Member' } };
+    expect(canViewExpense({ email: 'member@example.com', name: 'Member', role: 'USER' }, expense)).toBe(true);
+    expect(canViewExpense({ email: 'other@example.com', name: 'Other', role: 'USER' }, expense)).toBe(false);
+    expect(canViewExpense({ email: 'finance@example.com', name: 'Fin', role: 'FINANCE_HEAD' }, expense)).toBe(true);
+  });
+});
