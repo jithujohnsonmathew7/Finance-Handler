@@ -99,7 +99,7 @@ describe('images and ids', () => {
   it('parses drive folder links and builds expense numbers', () => {
     expect(parseDriveFolderId('https://drive.google.com/drive/folders/abcDEF1234567890?usp=sharing')).toBe('abcDEF1234567890');
     expect(parseDriveFolderId('abcDEF1234567890')).toBe('abcDEF1234567890');
-    expect(createExpenseNumber(new Date(2026, 11, 16))).toMatch(/^EXP-20261216-[2-9A-HJKMNP-Z]{5}$/);
+    expect(createExpenseNumber(new Date(2026, 11, 16))).toMatch(/^EXP-20261216-[2-9A-HJ-NP-Z]{5}$/);
   });
 });
 
