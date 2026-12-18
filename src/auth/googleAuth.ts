@@ -6,11 +6,13 @@ export type GoogleUser = {
 
 export class AuthError extends Error {}
 
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive';
 const SCOPES = [
   'https://www.googleapis.com/auth/userinfo.email',
   'https://www.googleapis.com/auth/userinfo.profile',
-  'https://www.googleapis.com/auth/drive',
+  DRIVE_SCOPE,
 ].join(' ');
+const DRIVE_DENIED = 'Google did not grant Drive access. Remove Finance Handler from your Google Account permissions, then sign in again and allow Drive.';
 
 const STORAGE_KEY = 'fh.session.v1';
 
@@ -22,9 +24,14 @@ type Snapshot = {
 type TokenResponse = {
   access_token?: string;
   expires_in?: number;
+  scope?: string;
   error?: string;
   error_description?: string;
 };
+
+export function grantsDrive(scope: string | undefined): boolean {
+  return (scope ?? '').split(/\s+/).includes(DRIVE_SCOPE);
+}
 
 let user: GoogleUser | null = null;
 let token = '';
@@ -32,7 +39,7 @@ let expiresAt = 0;
 let snapshot: Snapshot = { user: null, configured: false };
 const listeners = new Set<() => void>();
 let gis: Promise<void> | null = null;
-let client: { requestAccessToken: (override?: { prompt?: '' | 'consent' }) => void } | null = null;
+let client: { requestAccessToken: (override?: { prompt?: '' | 'consent'; scope?: string }) => void } | null = null;
 let onToken: ((response: TokenResponse) => void) | null = null;
 let onError: ((message: string) => void) | null = null;
 let queue: Promise<unknown> = Promise.resolve();
@@ -127,13 +134,18 @@ function requestToken(prompt: '' | 'consent'): Promise<string> {
         reject(new AuthError(response.error_description || 'Google sign-in was cancelled.'));
         return;
       }
+      if (response.scope && !grantsDrive(response.scope)) {
+        window.google?.accounts.oauth2.revoke(response.access_token, () => undefined);
+        reject(new AuthError(DRIVE_DENIED));
+        return;
+      }
       token = response.access_token;
       expiresAt = Date.now() + (response.expires_in ?? 3600) * 1000;
       persist();
       resolve(token);
     });
     onError = (message) => finish(() => reject(new AuthError(message)));
-    tokenClient().requestAccessToken({ prompt });
+    tokenClient().requestAccessToken({ prompt, scope: SCOPES });
   }));
   queue = run.then(() => undefined, () => undefined);
   return run;

@@ -7,7 +7,7 @@ export type DriveFile = {
   mimeType?: string;
   modifiedTime?: string;
   size?: string;
-  etag?: string;
+  version?: string;
   headRevisionId?: string;
   parents?: string[];
   appProperties?: Record<string, string>;
@@ -42,14 +42,17 @@ async function googleMessage(response: Response): Promise<string> {
     if (response.status === 401) return 'Your Google session expired. Sign in again.';
     if (response.status === 404) return 'That Google Drive item is not available to this account.';
     if (reason === 'insufficientFilePermissions') return 'This Google account cannot change that Drive item.';
+    if (/insufficient authentication scopes/i.test(message)) {
+      return 'Google did not grant Drive access. Sign out, remove Finance Handler from your Google Account permissions, then sign in again and allow Drive.';
+    }
     return message || `Google Drive returned status ${response.status}.`;
   } catch {
     return `Google Drive returned status ${response.status}.`;
   }
 }
 
-function matchHeader(etag: string): string {
-  return etag.startsWith('"') ? etag : `"${etag}"`;
+function withVersion(file: DriveFile): DriveFile {
+  return file.version == null ? file : { ...file, version: String(file.version) };
 }
 
 export class DriveClient {
@@ -90,7 +93,7 @@ export class DriveClient {
         q: query,
         spaces: 'drive',
         pageSize: '100',
-        fields: 'nextPageToken,files(id,name,mimeType,modifiedTime,size,etag,headRevisionId,parents,appProperties)',
+        fields: 'nextPageToken,files(id,name,mimeType,modifiedTime,size,version,headRevisionId,parents,appProperties)',
         supportsAllDrives: 'true',
         includeItemsFromAllDrives: 'true',
       });
@@ -98,7 +101,7 @@ export class DriveClient {
       const body = await this.ok<{ files?: DriveFile[]; nextPageToken?: string }>(
         await this.request(`${DRIVE}/files?${params}`, { method: 'GET' }),
       );
-      files.push(...(body.files ?? []));
+      files.push(...(body.files ?? []).map(withVersion));
       pageToken = body.nextPageToken ?? '';
       if (pageToken && files.length >= 2000) {
         truncated = true;
@@ -139,7 +142,7 @@ export class DriveClient {
     mimeType: string;
     parentId?: string;
     fileId?: string;
-    etag?: string;
+    version?: string;
     appProperties?: Record<string, string>;
   }): Promise<DriveFile> {
     const boundary = `fh_${crypto.randomUUID()}`;
@@ -150,20 +153,23 @@ export class DriveClient {
     };
     const head = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: ${input.mimeType}\r\n\r\n`;
     const body = new Blob([head, input.blob, `\r\n--${boundary}--`]);
+    if (input.fileId && input.version) {
+      const current = await this.getFile(input.fileId);
+      if ((current.version || '') !== input.version) throw new ConflictError();
+    }
     const headers: Record<string, string> = { 'Content-Type': `multipart/related; boundary=${boundary}` };
-    if (input.etag) headers['If-Match'] = matchHeader(input.etag);
     const url = input.fileId
-      ? `${UPLOAD}/files/${input.fileId}?uploadType=multipart&supportsAllDrives=true&fields=id,name,etag,headRevisionId,parents,appProperties`
-      : `${UPLOAD}/files?uploadType=multipart&supportsAllDrives=true&fields=id,name,etag,headRevisionId,parents,appProperties`;
-    return this.ok<DriveFile>(await this.request(url, { method: input.fileId ? 'PATCH' : 'POST', headers, body }));
+      ? `${UPLOAD}/files/${input.fileId}?uploadType=multipart&supportsAllDrives=true&fields=id,name,version,headRevisionId,parents,appProperties`
+      : `${UPLOAD}/files?uploadType=multipart&supportsAllDrives=true&fields=id,name,version,headRevisionId,parents,appProperties`;
+    return withVersion(await this.ok<DriveFile>(await this.request(url, { method: input.fileId ? 'PATCH' : 'POST', headers, body })));
   }
 
   async getFile(fileId: string): Promise<DriveFile> {
     const params = new URLSearchParams({
-      fields: 'id,name,mimeType,modifiedTime,size,etag,headRevisionId,parents,appProperties',
+      fields: 'id,name,mimeType,modifiedTime,size,version,headRevisionId,parents,appProperties',
       supportsAllDrives: 'true',
     });
-    return this.ok(await this.request(`${DRIVE}/files/${encodeURIComponent(fileId)}?${params}`, { method: 'GET' }));
+    return withVersion(await this.ok(await this.request(`${DRIVE}/files/${encodeURIComponent(fileId)}?${params}`, { method: 'GET' })));
   }
 
   async downloadBlob(fileId: string): Promise<Blob> {

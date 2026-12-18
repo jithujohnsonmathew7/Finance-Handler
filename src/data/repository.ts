@@ -23,13 +23,13 @@ import { ConflictError, DriveClient, DriveError, type DriveFile } from './drive'
 export type LoadedInstitute = {
   folderId: string;
   fileId: string;
-  etag: string;
+  version: string;
   config: InstituteConfig;
 };
 
 export type LoadedExpense = {
   fileId: string;
-  etag: string;
+  version: string;
   expense: ExpenseRecord;
 };
 
@@ -166,7 +166,7 @@ export class Repository {
         loaded.push({
           folderId,
           fileId: file.id,
-          etag: file.etag || '',
+          version: file.version || '',
           config: parseInstitute(await this.downloadJson(file.id)),
         });
       } catch {
@@ -185,7 +185,7 @@ export class Repository {
     return {
       folderId,
       fileId: file.id,
-      etag: file.etag || '',
+      version: file.version || '',
       config: parseInstitute(await this.downloadJson(file.id)),
     };
   }
@@ -246,7 +246,7 @@ export class Repository {
       entityId: folderId,
       summary: `Created ${name}.`,
     });
-    return { folderId, fileId: file.id, etag: file.etag || '', config };
+    return { folderId, fileId: file.id, version: file.version || '', config };
   }
 
   async updateInstitute(
@@ -265,9 +265,9 @@ export class Repository {
           blob: jsonBlob(next),
           mimeType: 'application/json',
           appProperties: instituteProps(next),
-          etag: current.etag,
+          version: current.version,
         });
-        return { folderId: current.folderId, fileId: file.id, etag: file.etag || '', config: next };
+        return { folderId: current.folderId, fileId: file.id, version: file.version || '', config: next };
       } catch (error) {
         if (!(error instanceof ConflictError) || attempt === 2) throw error;
         current = await this.openInstitute(current.folderId);
@@ -319,7 +319,7 @@ export class Repository {
 
   async getExpense(fileId: string): Promise<LoadedExpense> {
     const [meta, data] = await Promise.all([this.drive.getFile(fileId), this.downloadJson(fileId)]);
-    return { fileId, etag: meta.etag || '', expense: parseExpense(data) };
+    return { fileId, version: meta.version || '', expense: parseExpense(data) };
   }
 
   async loadExpenses(fileIds: string[], onProgress?: (done: number, total: number) => void): Promise<ExpenseListItem[]> {
@@ -394,7 +394,7 @@ export class Repository {
         appProperties: expenseAppProperties(expense),
       });
       const warning = await this.recordExpenseEvent(input.loaded, input.actor, null, expense, 'submitted', file.id);
-      return { value: { fileId: file.id, etag: file.etag || '', expense }, warning };
+      return { value: { fileId: file.id, version: file.version || '', expense }, warning };
     } catch (error) {
       await Promise.all(uploaded.map((id) => this.drive.trash(id).catch(() => undefined)));
       throw error;
@@ -481,10 +481,10 @@ export class Repository {
           blob: jsonBlob(next),
           mimeType: 'application/json',
           appProperties: expenseAppProperties(next),
-          etag: latest.etag,
+          version: latest.version,
         });
         const warning = await this.recordExpenseEvent(loaded, actor, latest.expense, next, request.type, fileId);
-        return { value: { fileId: file.id, etag: file.etag || '', expense: next }, warning };
+        return { value: { fileId: file.id, version: file.version || '', expense: next }, warning };
       } catch (error) {
         if (error instanceof DomainError) throw error;
         if (error instanceof ConflictError && attempt === 0) {
@@ -538,9 +538,9 @@ export class Repository {
       blob: jsonBlob(expense),
       mimeType: 'application/json',
       appProperties: expenseAppProperties(expense),
-      etag: current.etag,
+      version: current.version,
     });
-    return { fileId: file.id, etag: file.etag || '', expense };
+    return { fileId: file.id, version: file.version || '', expense };
   }
 
   async listNotices(config: InstituteConfig, email: string): Promise<Notice[]> {
@@ -574,7 +574,7 @@ export class Repository {
           blob: jsonBlob({ items }),
           mimeType: 'application/json',
           appProperties: { fh: 'notifications', em: clip(normaliseEmail(email), 110) },
-          etag: meta.etag,
+          version: meta.version,
         });
         return items;
       } catch (error) {
@@ -812,7 +812,7 @@ export class Repository {
           blob: jsonBlob({ items }),
           mimeType: 'application/json',
           appProperties: { fh: 'notifications', em: clip(email, 110) },
-          etag: meta.etag,
+          version: meta.version,
         });
         return;
       } catch (error) {

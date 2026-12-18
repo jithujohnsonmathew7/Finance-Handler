@@ -3,12 +3,13 @@ export {};
 type TokenResponse = {
   access_token?: string;
   expires_in?: number;
+  scope?: string;
   error?: string;
   error_description?: string;
 };
 
 type TokenClient = {
-  requestAccessToken: (override?: { prompt?: '' | 'consent' }) => void;
+  requestAccessToken: (override?: { prompt?: '' | 'consent'; scope?: string }) => void;
 };
 
 declare global {
