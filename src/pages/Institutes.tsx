@@ -7,7 +7,7 @@ import { roleLabel } from '../domain/format';
 import { parseDriveFolderId } from '../domain/ids';
 import { platformAdmins } from '../auth/googleAuth';
 import { resolveRole } from '../domain/permissions';
-import { Banner, Field, Title, errorText } from '../components/ui';
+import { Banner, Field, Loader, Title, errorText } from '../components/ui';
 
 export function Institutes() {
   const { user } = useAuth();
@@ -88,7 +88,7 @@ export function Institutes() {
       <div className="filters">
         <input className="grow" placeholder="Search institutes" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Search institutes" />
       </div>
-      {loading ? <p className="loading">Looking in Google Drive…</p> : null}
+      {loading ? <Loader label="Looking in Google Drive…" /> : null}
       {!loading && shown.length === 0 ? <p className="empty">No institute folder is shared with this account yet. Create one, or paste a folder link from an admin.</p> : null}
       <div className="stack">
         {shown.map((institute) => {

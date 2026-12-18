@@ -5,7 +5,7 @@ import { canExport, canManageInstitute, canViewAll } from '../domain/permissions
 import { resolveRole } from '../domain/permissions';
 import type { Actor, AppRole, ExpenseListItem } from '../domain/types';
 import { createRepository, type LoadedInstitute, type Notice, type Repository } from '../data/repository';
-import { Banner, errorText } from '../components/ui';
+import { Banner, Loader, errorText } from '../components/ui';
 import { Layout } from '../components/Layout';
 
 type Controller = {
@@ -105,7 +105,7 @@ export function InstituteShell() {
   }, [loaded?.config.logoFileId, repository]);
 
   if (!user) return <Navigate to="/sign-in" replace />;
-  if (loading) return <div className="loading">Opening the institute folder…</div>;
+  if (loading) return <Loader label="Opening the institute folder…" />;
   if (error || !loaded) {
     return (
       <div className="auth">

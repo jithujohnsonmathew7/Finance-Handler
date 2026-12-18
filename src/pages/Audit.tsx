@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Banner, Empty, Title, errorText } from '../components/ui';
+import { Banner, Empty, Loader, Title, errorText } from '../components/ui';
 import { formatDateTime } from '../domain/format';
 import { canManageInstitute } from '../domain/permissions';
 import type { AuditEvent } from '../data/repository';
@@ -36,7 +36,7 @@ export function Audit() {
         </div>
       </div>
       {error ? <Banner tone="bad">{error}</Banner> : null}
-      {loading ? <p className="loading">Reading the audit folder…</p> : null}
+      {loading ? <Loader label="Reading the audit folder…" /> : null}
       {!loading && events.length === 0 ? <Empty title="No audit events yet" /> : (
         <ol className="history">
           {events.map((event) => (

@@ -37,7 +37,7 @@ export function SignIn() {
               {busy ? 'Waiting for Google…' : 'Continue with Google'}
             </button>
             <p className="fine">
-              Receipts are uploaded to the institute’s own Google Drive. They are not stored on this website. Allow the sign-in pop-up, and grant Google Drive access when asked.
+              Receipts are uploaded to the institute’s own Google Drive. They are not stored on this website. Allow the sign-in pop-up. If Google says the app is unverified, click Advanced, then continue. On the Drive screen, tick the Drive checkbox if one is shown, then click Continue.
             </p>
           </>
         ) : (

@@ -1,3 +1,5 @@
+import { beginRequest, endRequest } from '../lib/pending';
+
 export type GoogleUser = {
   email: string;
   name: string;
@@ -12,7 +14,7 @@ const SCOPES = [
   'https://www.googleapis.com/auth/userinfo.profile',
   DRIVE_SCOPE,
 ].join(' ');
-const DRIVE_DENIED = 'Google did not grant Drive access. Remove Finance Handler from your Google Account permissions, then sign in again and allow Drive.';
+const DRIVE_DENIED = 'Google signed you in, but Drive was not allowed. Click Continue with Google again. If Google shows a checkbox for Drive, tick it, then click Continue.';
 
 const STORAGE_KEY = 'fh.session.v1';
 
@@ -163,11 +165,16 @@ async function fetchProfile(accessToken: string): Promise<GoogleUser> {
 
 export async function signIn(): Promise<void> {
   if (!clientId()) throw new AuthError('Add a Google OAuth client ID before signing in.');
-  await loadGis();
-  const accessToken = await requestToken('consent');
-  user = await fetchProfile(accessToken);
-  persist();
-  emit();
+  beginRequest();
+  try {
+    await loadGis();
+    const accessToken = await requestToken('consent');
+    user = await fetchProfile(accessToken);
+    persist();
+    emit();
+  } finally {
+    endRequest();
+  }
 }
 
 export async function signOut(): Promise<void> {

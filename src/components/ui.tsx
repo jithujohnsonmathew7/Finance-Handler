@@ -1,5 +1,28 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { pendingCount, subscribePending } from '../lib/pending';
 import { STATUS_LABEL, type ExpenseStatus } from '../domain/types';
+
+export function Loader({ label }: { label: string }) {
+  return (
+    <div className="loading" role="status" aria-live="polite">
+      <span className="spinner" aria-hidden="true" />
+      <span>{label}</span>
+    </div>
+  );
+}
+
+export function ApiLoader() {
+  const pending = useSyncExternalStore(subscribePending, pendingCount);
+  if (pending === 0) return null;
+  return (
+    <div className="api-loader" role="status" aria-live="polite" aria-label="Loading">
+      <div className="spinner-card">
+        <span className="spinner" aria-hidden="true" />
+        <span>Please wait…</span>
+      </div>
+    </div>
+  );
+}
 
 export function Title({ children }: { children: string }) {
   useEffect(() => {

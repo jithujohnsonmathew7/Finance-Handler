@@ -1,3 +1,5 @@
+import { beginRequest, endRequest } from '../lib/pending';
+
 const DRIVE = 'https://www.googleapis.com/drive/v3';
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
 
@@ -43,7 +45,7 @@ async function googleMessage(response: Response): Promise<string> {
     if (response.status === 404) return 'That Google Drive item is not available to this account.';
     if (reason === 'insufficientFilePermissions') return 'This Google account cannot change that Drive item.';
     if (/insufficient authentication scopes/i.test(message)) {
-      return 'Google did not grant Drive access. Sign out, remove Finance Handler from your Google Account permissions, then sign in again and allow Drive.';
+      return 'Google did not grant Drive access. Sign out, then sign in again and allow Drive. If Google shows a checkbox for Drive, tick it before you click Continue.';
     }
     return message || `Google Drive returned status ${response.status}.`;
   } catch {
@@ -62,20 +64,25 @@ export class DriveClient {
   ) {}
 
   private async request(url: string, init: RequestInit, retry = true): Promise<Response> {
-    const accessToken = await this.getToken();
-    const headers = new Headers(init.headers);
-    headers.set('Authorization', `Bearer ${accessToken}`);
-    let response: Response;
+    beginRequest();
     try {
-      response = await fetch(url, { ...init, headers });
-    } catch {
-      throw new DriveError('Could not reach Google Drive. Check your connection and try again.', 0);
+      const accessToken = await this.getToken();
+      const headers = new Headers(init.headers);
+      headers.set('Authorization', `Bearer ${accessToken}`);
+      let response: Response;
+      try {
+        response = await fetch(url, { ...init, headers });
+      } catch {
+        throw new DriveError('Could not reach Google Drive. Check your connection and try again.', 0);
+      }
+      if (response.status === 401 && retry) {
+        await this.forceRefresh();
+        return this.request(url, init, false);
+      }
+      return response;
+    } finally {
+      endRequest();
     }
-    if (response.status === 401 && retry) {
-      await this.forceRefresh();
-      return this.request(url, init, false);
-    }
-    return response;
   }
 
   private async ok<T>(response: Response): Promise<T> {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Banner, Field, Modal, StatusBadge, Title, errorText } from '../components/ui';
+import { Banner, Field, Loader, Modal, StatusBadge, Title, errorText } from '../components/ui';
 import { isPartial } from '../components/ExpenseRows';
 import { formatBytes, formatDate, formatDateTime, todayISO } from '../domain/format';
 import { formatINR, parseRupeesToPaise } from '../domain/money';
@@ -60,7 +60,7 @@ export function ExpenseDetail() {
   }, [record, repository]);
 
   if (error) return <Banner tone="bad">{error}</Banner>;
-  if (!record) return <p className="loading">Opening the expense…</p>;
+  if (!record) return <Loader label="Opening the expense…" />;
   const { expense } = record;
   if (expense.instituteId !== loaded.folderId || !canViewExpense(actor, expense)) {
     return <Banner tone="warn">You can only open expenses you submitted.</Banner>;

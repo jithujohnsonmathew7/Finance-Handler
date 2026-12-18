@@ -1,5 +1,6 @@
 import { Navigate, Route, HashRouter as Router, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth/AuthContext';
+import { ApiLoader } from './components/ui';
 import { InstituteShell } from './institute/InstituteState';
 import { Audit } from './pages/Audit';
 import { CreateInstitute } from './pages/CreateInstitute';
@@ -26,6 +27,7 @@ function Home() {
 export function App() {
   return (
     <AuthProvider>
+      <ApiLoader />
       <Router>
         <Routes>
           <Route path="/" element={<Home />} />
