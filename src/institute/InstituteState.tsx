@@ -1,8 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, Outlet, useParams } from 'react-router-dom';
 import { platformAdmins, useAuth } from '../auth/AuthContext';
-import { canExport, canManageInstitute, canSubmit, canViewAll } from '../domain/permissions';
-import { resolveRole } from '../domain/permissions';
+import { canExport, canManageInstitute, canSubmit, canViewAll, normaliseEmail, resolveRole } from '../domain/permissions';
 import type { Actor, AppRole, ExpenseListItem } from '../domain/types';
 import { createRepository, type LoadedInstitute, type Notice, type Repository } from '../data/repository';
 import { Banner, Loader, errorText } from '../components/ui';
@@ -34,8 +33,8 @@ export function useInstitute(): Controller {
 
 export function visibleTo(actor: Actor, expenses: ExpenseListItem[]): ExpenseListItem[] {
   if (canViewAll(actor.role)) return expenses;
-  const email = actor.email.toLowerCase();
-  return expenses.filter((item) => item.submitterEmail.toLowerCase() === email);
+  const email = normaliseEmail(actor.email);
+  return expenses.filter((item) => normaliseEmail(item.submitterEmail) === email);
 }
 
 export function InstituteShell() {

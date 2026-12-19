@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assertMemberChange, canEditExpense, canExport, canSaveReports, canSubmit, canViewExpense, resolveRole } from './permissions';
+import { assertMemberChange, canEditExpense, canExport, canSaveReports, canSubmit, canViewAll, canViewExpense, resolveRole } from './permissions';
 import { DEFAULT_CATEGORIES, type InstituteConfig } from './types';
 
 const config: InstituteConfig = {
@@ -37,6 +37,14 @@ describe('roles', () => {
     expect(assertMemberChange(config.members, 'admin@example.com', { role: 'USER' })).toMatch(/at least one/);
     expect(assertMemberChange(config.members, 'admin@example.com', 'remove')).toMatch(/at least one/);
     expect(assertMemberChange(config.members, 'finance@example.com', 'remove')).toBeNull();
+  });
+
+  it('lets admin, finance head, and accounts see every expense', () => {
+    expect(canViewAll('ADMIN')).toBe(true);
+    expect(canViewAll('FINANCE_HEAD')).toBe(true);
+    expect(canViewAll('ACCOUNTS')).toBe(true);
+    expect(canViewAll('USER')).toBe(false);
+    expect(canViewAll('BLOCKED')).toBe(false);
   });
 
   it('lets members see only their own expenses', () => {

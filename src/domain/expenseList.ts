@@ -21,36 +21,47 @@ export type ExpenseListFilters = {
   person: string;
   from: string;
   to: string;
-  minAmount: string;
-  maxAmount: string;
+  amount: string;
 };
 
 const STATUS_ORDER = new Map(EXPENSE_STATUSES.map((status, index) => [status, index]));
 
-export function amountFilterError(filters: Pick<ExpenseListFilters, 'minAmount' | 'maxAmount'>): string {
-  const min = filters.minAmount ? parseRupeesToPaise(filters.minAmount) : null;
-  const max = filters.maxAmount ? parseRupeesToPaise(filters.maxAmount) : null;
-  if (min && 'error' in min) return min.error;
-  if (max && 'error' in max) return max.error;
+export function amountFilterError(filters: Pick<ExpenseListFilters, 'amount'>): string {
+  const amount = filters.amount ? parseRupeesToPaise(filters.amount) : null;
+  if (amount && 'error' in amount) return amount.error;
   return '';
 }
 
 export function filterExpenses(items: ExpenseListItem[], filters: ExpenseListFilters): ExpenseListItem[] {
-  const min = filters.minAmount ? parseRupeesToPaise(filters.minAmount) : null;
-  const max = filters.maxAmount ? parseRupeesToPaise(filters.maxAmount) : null;
+  const amount = filters.amount ? parseRupeesToPaise(filters.amount) : null;
   const query = filters.text.trim().toLowerCase();
   return items.filter((item) => {
     if (filters.status !== 'ALL' && item.status !== filters.status) return false;
     if (filters.category && item.category !== filters.category) return false;
-    if (filters.person && item.submitterEmail !== filters.person) return false;
+    if (filters.person && item.submitterEmail.toLowerCase() !== filters.person.toLowerCase()) return false;
     if (filters.from && item.purchaseDate < filters.from) return false;
     if (filters.to && item.purchaseDate > filters.to) return false;
-    if (min && 'paise' in min && item.amountPaise < min.paise) return false;
-    if (max && 'paise' in max && item.amountPaise > max.paise) return false;
+    if (amount && 'paise' in amount && item.amountPaise !== amount.paise) return false;
     if (!query) return true;
     const haystack = `${item.expenseNumber} ${item.purpose} ${item.billNumber} ${item.submitterName} ${item.submitterEmail} ${item.vendorName} ${item.category}`.toLowerCase();
     return haystack.includes(query);
   });
+}
+
+export function expensePeople(
+  members: { email: string; name: string }[],
+  expenses: { submitterEmail: string; submitterName: string }[],
+): [string, string][] {
+  const people = new Map<string, string>();
+  for (const member of members) {
+    const email = member.email.trim().toLowerCase();
+    if (email) people.set(email, member.name || member.email);
+  }
+  for (const item of expenses) {
+    const email = item.submitterEmail.trim().toLowerCase();
+    if (email && !people.has(email)) people.set(email, item.submitterName || item.submitterEmail);
+  }
+  return [...people.entries()].sort((left, right) => left[1].localeCompare(right[1]) || left[0].localeCompare(right[0]));
 }
 
 export function sortExpenses(items: ExpenseListItem[], sort: ExpenseSort): ExpenseListItem[] {

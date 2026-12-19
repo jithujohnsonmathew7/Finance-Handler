@@ -427,38 +427,24 @@ button.bar-row:focus-visible { outline: 2px solid var(--spruce); outline-offset:
   height: 100%;
   object-fit: contain;
 }
-.ledger-flip {
-  position: absolute;
-  left: 18%;
-  top: 12%;
-  width: 54%;
-  height: 66%;
-  perspective: 640px;
-  transform-style: preserve-3d;
-  pointer-events: none;
-}
-.ledger-page {
+.ledger-beat {
   position: absolute;
   inset: 0;
-  border-radius: 3px 8px 8px 3px;
-  background:
-    linear-gradient(90deg, rgba(48, 32, 12, 0.12), transparent 18%),
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0 8px,
-      rgba(15, 92, 76, 0.1) 8px 9px
-    ),
-    #f6efe2;
-  border: 1px solid #e0d2be;
-  box-shadow: 3px 2px 8px rgba(48, 32, 12, 0.16);
-  transform-origin: left center;
-  transform-style: preserve-3d;
-  backface-visibility: hidden;
-  opacity: 0;
-  animation: ledger-flip 2s ease-in-out infinite backwards;
+  pointer-events: none;
+  transform-origin: 43% 44%;
+  animation: ledger-beat 1.2s ease-in-out infinite;
 }
-.ledger-page:nth-child(2) { animation-delay: 0.26s; }
-.ledger-page:nth-child(3) { animation-delay: 0.52s; }
+.ledger-beat img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ledger-beat-gold {
+  opacity: 0;
+  animation: ledger-gold 1.2s ease-in-out infinite;
+}
 .api-loader {
   position: fixed;
   inset: 0;
@@ -479,11 +465,19 @@ button.bar-row:focus-visible { outline: 2px solid var(--spruce); outline-offset:
   padding: 1rem 1.2rem 0.95rem;
   color: var(--ink);
 }
-@keyframes ledger-flip {
-  0%, 10% { transform: rotateY(-28deg); opacity: 0; }
-  18% { transform: rotateY(-42deg); opacity: 1; }
-  58% { transform: rotateY(-152deg); opacity: 1; }
-  70%, 100% { transform: rotateY(-162deg); opacity: 0; }
+@keyframes ledger-beat {
+  0%, 100% { transform: scale(1); }
+  12% { transform: scale(1.28); }
+  24% { transform: scale(1); }
+  36% { transform: scale(1.16); }
+  52%, 100% { transform: scale(1); }
+}
+@keyframes ledger-gold {
+  0%, 100% { opacity: 0; }
+  12% { opacity: 1; }
+  24% { opacity: 0; }
+  36% { opacity: 1; }
+  52%, 100% { opacity: 0; }
 }
 
 @media (max-width: 900px) {
@@ -563,5 +557,6 @@ button.bar-row:focus-visible { outline: 2px solid var(--spruce); outline-offset:
 
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; }
-  .ledger-page { animation: none; opacity: 0; }
+  .ledger-beat, .ledger-beat-gold { animation: none; }
+  .ledger-beat-gold { opacity: 0; }
 }
