@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, Outlet, useParams } from 'react-router-dom';
 import { platformAdmins, useAuth } from '../auth/AuthContext';
-import { canExport, canManageInstitute, canViewAll } from '../domain/permissions';
+import { canExport, canManageInstitute, canSubmit, canViewAll } from '../domain/permissions';
 import { resolveRole } from '../domain/permissions';
 import type { Actor, AppRole, ExpenseListItem } from '../domain/types';
 import { createRepository, type LoadedInstitute, type Notice, type Repository } from '../data/repository';
@@ -166,6 +166,7 @@ export function InstituteShell() {
         unread={notices.filter((notice) => !notice.readAt).length}
         showReports={canExport(role)}
         showAdmin={canManageInstitute(role)}
+        showAdd={canSubmit(role, true)}
       >
         {loaded.config.status === 'inactive' ? <Banner tone="warn">This institute is inactive. New expenses are paused. Existing records stay in Google Drive.</Banner> : null}
         {truncated ? <Banner tone="warn">This institute has more expenses than the app loaded in one pass. Reports may be incomplete until the list is smaller.</Banner> : null}

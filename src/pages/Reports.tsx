@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Banner, Field, Title, errorText } from '../components/ui';
 import { formatINR } from '../domain/money';
-import { canExport } from '../domain/permissions';
+import { canExport, canSaveReports } from '../domain/permissions';
 import { expenseOutstanding, matchesReport, periodLabel, reportSheets, type ReportBasis, type ReportScope } from '../domain/reports';
 import { useInstitute, visibleTo } from '../institute/InstituteState';
 import { toCsv } from '../lib/csv';
@@ -20,7 +20,7 @@ export function Reports() {
   const outstanding = rows.reduce((sum, item) => sum + expenseOutstanding(item), 0);
   const submitted = rows.filter((item) => item.status !== 'REJECTED').reduce((sum, item) => sum + item.amountPaise, 0);
   const years = useMemo(() => Array.from({ length: 6 }, (_, index) => yearNow - index), [yearNow]);
-  if (!canExport(actor.role)) return <Banner tone="warn">Reports are available to finance heads and institute admins.</Banner>;
+  if (!canExport(actor.role)) return <Banner tone="warn">Reports are available to finance heads, accounts, and institute admins.</Banner>;
 
   async function build(full: boolean) {
     const source = full
@@ -109,7 +109,7 @@ export function Reports() {
         >
           Download Excel
         </button>
-        <button
+        {canSaveReports(actor.role) ? <button
           className="btn"
           type="button"
           disabled={busy !== ''}
@@ -133,7 +133,7 @@ export function Reports() {
           }}
         >
           Save Excel and CSV to Drive
-        </button>
+        </button> : null}
       </div>
     </>
   );

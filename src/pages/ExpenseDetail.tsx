@@ -13,6 +13,12 @@ import { prepareAttachment, type PreparedFile } from '../lib/compress';
 
 type Dialog = 'reject' | 'info' | 'reply' | 'note' | 'pay' | null;
 
+function billFileName(name: string, expenseNumber: string, mimeType: string): string {
+  const cleaned = name.replace(/[\\/:*?"<>|]+/g, '-').trim() || expenseNumber;
+  if (mimeType === 'application/pdf' && !cleaned.toLowerCase().endsWith('.pdf')) return `${cleaned}.pdf`;
+  return cleaned;
+}
+
 export function ExpenseDetail() {
   const { expenseId = '' } = useParams();
   const navigate = useNavigate();
@@ -48,7 +54,8 @@ export function ExpenseDetail() {
     let cancelled = false;
     repository.download(record.expense.attachment.driveFileId).then((blob) => {
       if (cancelled) return;
-      url = URL.createObjectURL(blob);
+      const type = record.expense.attachment.mimeType || blob.type || 'application/octet-stream';
+      url = URL.createObjectURL(blob.type === type ? blob : blob.slice(0, blob.size, type));
       setPreview(url);
     }).catch(() => {
       if (!cancelled) setPreview('');
@@ -151,8 +158,11 @@ export function ExpenseDetail() {
               </button>
             ) : null}
           </div>
-          {expense.status === 'IN_REVIEW' && expense.review.startedByEmail && expense.review.startedByEmail.toLowerCase() !== actor.email.toLowerCase() ? (
+          {expense.status === 'IN_REVIEW' && expense.review.startedByEmail && expense.review.startedByEmail.toLowerCase() !== actor.email.toLowerCase() && !actions.includes('reimburse') ? (
             <p className="fine">This is being reviewed by {expense.review.startedByName}. Take over the review before recording a payment, so two people do not pay it at once.</p>
+          ) : null}
+          {actor.role === 'ACCOUNTS' && expense.status === 'PENDING_REVIEW' ? (
+            <p className="fine">A finance head has to start the review before this can be marked reimbursed.</p>
           ) : null}
         </section>
         <section className="panel">
@@ -164,7 +174,10 @@ export function ExpenseDetail() {
           ) : <p className="fine">The preview could not be loaded. You can still open the file in Drive if this account has access.</p>}
           <p className="fine">{expense.attachment.compressionNote}</p>
           <p className="fine">Stored file {formatBytes(expense.attachment.storedBytes)} · original {formatBytes(expense.attachment.originalBytes)}.{expense.attachment.originalDriveFileId ? ' The original file is also in Drive.' : ''}</p>
-          <a className="btn quiet small" href={`https://drive.google.com/file/d/${expense.attachment.driveFileId}/view`} target="_blank" rel="noreferrer">Open in Drive</a>
+          <div className="btn-row">
+            {preview ? <a className="btn quiet small" href={preview} download={billFileName(expense.attachment.storedFileName || expense.attachment.originalFileName, expense.expenseNumber, expense.attachment.mimeType)}>Download</a> : null}
+            <a className="btn quiet small" href={`https://drive.google.com/file/d/${expense.attachment.driveFileId}/view`} target="_blank" rel="noreferrer">Open in Drive</a>
+          </div>
         </section>
       </div>
       <div className="grid-2" style={{ marginTop: '0.8rem' }}>

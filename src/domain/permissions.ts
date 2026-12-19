@@ -13,6 +13,10 @@ export function isFinance(role: AppRole): boolean {
   return role === 'ADMIN' || role === 'FINANCE_HEAD';
 }
 
+export function isAccounts(role: AppRole): boolean {
+  return role === 'ACCOUNTS';
+}
+
 export function resolveRole(
   email: string,
   config: InstituteConfig,
@@ -27,11 +31,11 @@ export function resolveRole(
 }
 
 export function canViewAll(role: AppRole): boolean {
-  return isFinance(role);
+  return isFinance(role) || isAccounts(role);
 }
 
 export function canSubmit(role: AppRole, instituteActive: boolean): boolean {
-  return instituteActive && role !== 'BLOCKED';
+  return instituteActive && role !== 'BLOCKED' && role !== 'ACCOUNTS';
 }
 
 export function canReview(role: AppRole): boolean {
@@ -43,6 +47,10 @@ export function canManageInstitute(role: AppRole): boolean {
 }
 
 export function canExport(role: AppRole): boolean {
+  return canViewAll(role);
+}
+
+export function canSaveReports(role: AppRole): boolean {
   return isFinance(role);
 }
 

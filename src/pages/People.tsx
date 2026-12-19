@@ -1,16 +1,19 @@
 import { useState } from 'react';
-import { Banner, Field, Title, errorText } from '../components/ui';
+import { useNavigate } from 'react-router-dom';
+import { Banner, Field, Modal, Title, errorText } from '../components/ui';
 import { roleLabel } from '../domain/format';
-import { canManageInstitute } from '../domain/permissions';
-import type { MemberRole } from '../domain/types';
+import { canManageInstitute, normaliseEmail } from '../domain/permissions';
+import type { Member, MemberRole } from '../domain/types';
 import { useInstitute } from '../institute/InstituteState';
 
 export function People() {
+  const navigate = useNavigate();
   const { loaded, actor, repository, setLoaded, flash } = useInstitute();
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<MemberRole>('USER');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [removing, setRemoving] = useState<Member | null>(null);
   if (!canManageInstitute(actor.role)) return <Banner tone="warn">Only an institute admin can add people or change roles.</Banner>;
 
   return (
@@ -20,7 +23,7 @@ export function People() {
         <div>
           <p className="eyebrow">Access</p>
           <h1>People</h1>
-          <p className="lede">Inviting someone shares the institute folder with their Google account and records their role. Finance heads review expenses. Members only see their own expenses in the app. Anyone with Editor access in Drive can still open the files directly.</p>
+          <p className="lede">Inviting someone shares the institute folder with their Google account and records their role. Removing someone takes them off this list and stops sharing the folder. Their submitted expenses stay in Drive. Finance heads review expenses. Accounts / viewer can see every expense, download bills and reports, and record a payment after review has started. Members only see their own expenses in the app. Anyone with Editor access in Drive can still open the files directly.</p>
         </div>
       </div>
       {error ? <Banner tone="bad">{error}</Banner> : null}
@@ -45,6 +48,7 @@ export function People() {
             <select value={role} onChange={(event) => setRole(event.target.value as MemberRole)}>
               <option value="USER">Member</option>
               <option value="FINANCE_HEAD">Finance head</option>
+              <option value="ACCOUNTS">Accounts / viewer</option>
               <option value="ADMIN">Institute admin</option>
             </select>
           </Field>
@@ -72,6 +76,7 @@ export function People() {
               >
                 <option value="USER">Member</option>
                 <option value="FINANCE_HEAD">Finance head</option>
+                <option value="ACCOUNTS">Accounts / viewer</option>
                 <option value="ADMIN">Admin</option>
               </select>
               {member.status === 'active' ? (
@@ -89,10 +94,38 @@ export function People() {
                   }).catch((caught) => setError(errorText(caught)));
                 }}>Activate</button>
               )}
+              <button className="btn danger small" type="button" onClick={() => { setError(''); setRemoving(member); }}>Remove</button>
             </div>
           </div>
         ))}
       </div>
+      {removing ? (
+        <Modal title="Remove person" onClose={() => { if (!busy) setRemoving(null); }}>
+          <p>{removing.name} ({removing.email}) will be taken off this list, and the institute folder will stop being shared with them. Expenses they already submitted stay in Drive.</p>
+          {error ? <p className="error">{error}</p> : null}
+          <div className="btn-row">
+            <button
+              className="btn danger"
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setBusy(true);
+                setError('');
+                repository.removeMember(loaded, actor, removing.email).then((saved) => {
+                  setLoaded(saved.value);
+                  flash(saved.warning || `${removing.email} was removed.`);
+                  const removedSelf = normaliseEmail(removing.email) === normaliseEmail(actor.email);
+                  setRemoving(null);
+                  if (removedSelf) navigate('/institutes');
+                }).catch((caught) => setError(errorText(caught))).finally(() => setBusy(false));
+              }}
+            >
+              {busy ? 'Removing…' : 'Remove'}
+            </button>
+            <button className="btn quiet" type="button" disabled={busy} onClick={() => setRemoving(null)}>Cancel</button>
+          </div>
+        </Modal>
+      ) : null}
     </>
   );
 }

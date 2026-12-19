@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction, DomainError, validateAttachment, validateNewExpense, visibleMessages } from './workflow';
+import { actionsFor, applyAction, DomainError, validateAttachment, validateNewExpense, visibleMessages } from './workflow';
 import type { Actor, ExpenseRecord } from './types';
 
 const now = '2026-12-16T12:00:00.000Z';
@@ -81,6 +81,20 @@ describe('expense workflow', () => {
     const replied = applyAction(asked, { type: 'provide_info', message: 'Sunday school picnic.' }, actor('USER', 'member@example.com'), now, today);
     expect(replied.status).toBe('PENDING_REVIEW');
     expect(replied.review.startedByEmail).toBeNull();
+  });
+
+  it('lets accounts record a payment only after review has started', () => {
+    const accounts = actor('ACCOUNTS', 'accounts@example.com');
+    expect(actionsFor(expense(), accounts)).toEqual([]);
+    expect(() => applyAction(expense(), { type: 'reimburse', amountPaise: 125000, date: today, method: 'CASH', transactionReference: '', remarks: '' }, accounts, now, today)).toThrow(DomainError);
+    expect(() => applyAction(expense(), { type: 'start_review' }, accounts, now, today)).toThrow(DomainError);
+    const reviewing = applyAction(expense(), { type: 'start_review' }, actor('FINANCE_HEAD', 'a@example.com'), now, today);
+    expect(actionsFor(reviewing, accounts)).toEqual(['reimburse']);
+    const paid = applyAction(reviewing, { type: 'reimburse', amountPaise: 125000, date: today, method: 'CASH', transactionReference: '', remarks: '' }, accounts, now, today);
+    expect(paid.status).toBe('REIMBURSED');
+    expect(paid.reimbursement?.byEmail).toBe('accounts@example.com');
+    const noted = applyAction(reviewing, { type: 'add_internal_note', message: 'Checked the bill.' }, actor('FINANCE_HEAD'), now, today);
+    expect(visibleMessages(noted, 'ACCOUNTS')).toHaveLength(1);
   });
 
   it('requires a reference for UPI and refuses future payment dates', () => {

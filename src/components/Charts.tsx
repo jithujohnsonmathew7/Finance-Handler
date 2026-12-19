@@ -60,20 +60,37 @@ export function StatusDonut({ summary }: { summary: MoneySummary }) {
   );
 }
 
-export function MonthBars({ summary }: { summary: MoneySummary }) {
+export function MonthBars({
+  summary,
+  selected,
+  onSelect,
+}: {
+  summary: MoneySummary;
+  selected: string | null;
+  onSelect: (key: string | null) => void;
+}) {
   const items = summary.byMonth.slice(-6);
   const max = Math.max(1, ...items.map((item) => item.paise));
   return (
     <div className="panel">
-      <h3>By month</h3>
-      <p className="fine">Submitted amount by purchase month, excluding rejected expenses.</p>
+      <div className="split">
+        <h3>By month</h3>
+        {selected ? <button className="btn quiet small" type="button" onClick={() => onSelect(null)}>All months</button> : null}
+      </div>
+      <p className="fine">Submitted amount by purchase month, excluding rejected expenses. Choose a month to update the charts.</p>
       <div className="bars">
         {items.map((item) => (
-          <div className="bar-row" key={item.key}>
+          <button
+            className={`bar-row${selected === item.key ? ' on' : ''}`}
+            key={item.key}
+            type="button"
+            aria-pressed={selected === item.key}
+            onClick={() => onSelect(item.key)}
+          >
             <span>{monthLabel(item.key)}</span>
             <div className="bar-track" aria-hidden="true"><i style={{ width: `${(item.paise / max) * 100}%` }} /></div>
             <b title={formatINR(item.paise)}>{item.paise ? formatINRCompact(item.paise) : '—'}</b>
-          </div>
+          </button>
         ))}
       </div>
     </div>

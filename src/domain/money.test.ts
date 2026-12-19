@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatINR, parseRupeesToPaise, summarize } from './money';
+import { currentMonthKey, expenseMonth, formatINR, parseRupeesToPaise, summarize } from './money';
 
 describe('parseRupeesToPaise', () => {
   it('parses rupees and rejects ambiguous values', () => {
@@ -34,6 +34,15 @@ describe('summarize', () => {
     expect(summary.reimbursedAmountPercent).toBe(26.7);
     expect(summary.byCategory[0]).toMatchObject({ category: 'Food', paise: 15000 });
     expect(formatINR(summary.outstandingPaise)).toContain('110');
+  });
+
+  it('groups a purchase into its month and names the current month', () => {
+    expect(expenseMonth({ purchaseDate: '2026-11-04', submittedAt: '2026-12-01T00:00:00.000Z' })).toBe('2026-11');
+    expect(expenseMonth({ purchaseDate: '', submittedAt: '2026-12-01T00:00:00.000Z' })).toBe('2026-12');
+    expect(currentMonthKey(new Date(2026, 11, 19))).toBe('2026-12');
+    const summary = summarize(rows, new Date(2026, 11, 16));
+    expect(summary.byMonth.find((item) => item.key === '2026-12')?.paise).toBe(15000);
+    expect(summary.byMonth.find((item) => item.key === '2026-11')?.paise).toBe(0);
   });
 
   it('does not invent percentages when every expense was rejected', () => {

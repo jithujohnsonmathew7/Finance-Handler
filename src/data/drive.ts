@@ -221,7 +221,7 @@ export class DriveClient {
       `${DRIVE}/files/${encodeURIComponent(fileId)}/permissions?supportsAllDrives=true&fields=permissions(id,emailAddress)`,
       { method: 'GET' },
     );
-    if (!response.ok) return undefined;
+    if (!response.ok) throw new DriveError(await googleMessage(response), response.status);
     const body = (await response.json()) as { permissions?: { id: string; emailAddress?: string }[] };
     return body.permissions?.find((item) => item.emailAddress?.toLowerCase() === email.toLowerCase())?.id;
   }

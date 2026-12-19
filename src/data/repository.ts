@@ -1,7 +1,7 @@
 import { formatINR } from '../domain/money';
 import { todayISO } from '../domain/format';
 import { clip, createExpenseNumber, escapeDriveQuery, notificationFileName } from '../domain/ids';
-import { activeAdmins, isEmail, normaliseEmail, resolveRole } from '../domain/permissions';
+import { activeAdmins, assertMemberChange, canSaveReports, canSubmit, isEmail, normaliseEmail, resolveRole } from '../domain/permissions';
 import { expenseAppProperties, listItemFromExpense, listItemFromProperties } from '../domain/props';
 import {
   DEFAULT_CATEGORIES,
@@ -72,7 +72,7 @@ function instituteProps(config: InstituteConfig): Record<string, string> {
 function isMember(value: unknown): value is Member {
   if (!value || typeof value !== 'object') return false;
   const member = value as Member;
-  return typeof member.email === 'string' && (member.role === 'ADMIN' || member.role === 'FINANCE_HEAD' || member.role === 'USER');
+  return typeof member.email === 'string' && (member.role === 'ADMIN' || member.role === 'FINANCE_HEAD' || member.role === 'ACCOUNTS' || member.role === 'USER');
 }
 
 export function parseInstitute(value: unknown): InstituteConfig {
@@ -142,7 +142,7 @@ async function pool<T>(items: T[], limit: number, task: (item: T) => Promise<voi
 
 function reviewers(config: InstituteConfig): string[] {
   return config.members
-    .filter((member) => member.status === 'active' && (member.role === 'ADMIN' || member.role === 'FINANCE_HEAD'))
+    .filter((member) => member.status === 'active' && (member.role === 'ADMIN' || member.role === 'FINANCE_HEAD' || member.role === 'ACCOUNTS'))
     .map((member) => normaliseEmail(member.email));
 }
 
@@ -350,6 +350,7 @@ export class Repository {
   }): Promise<SaveResult<LoadedExpense>> {
     if (input.loaded.config.status !== 'active') throw new Error('This institute is inactive, so new expenses are paused.');
     if (input.actor.role === 'BLOCKED') throw new Error('Your access to this institute is inactive.');
+    if (!canSubmit(input.actor.role, true)) throw new Error('Accounts / viewer can view expenses and record payments. This role cannot submit a bill.');
     const now = new Date().toISOString();
     const expenseNumber = createExpenseNumber();
     const monthIndex = Number(input.purchaseDate.slice(5, 7)) - 1;
@@ -624,6 +625,7 @@ export class Repository {
     mimeType: string,
     actor: Actor,
   ): Promise<string> {
+    if (!canSaveReports(actor.role)) throw new Error('Accounts can download reports. A finance head or admin saves them to Drive.');
     const folderId = await this.drive.ensureFolder(config.folders.reports, year, 'report-year');
     await this.drive.upload({
       name: fileName,
@@ -745,6 +747,43 @@ export class Repository {
       summary: `Updated ${email}.`,
     });
     return { value: next, warning: permissionWarning || auditWarning };
+  }
+
+  async removeMember(
+    loaded: LoadedInstitute,
+    actor: Actor,
+    emailRaw: string,
+  ): Promise<SaveResult<LoadedInstitute>> {
+    if (actor.role !== 'ADMIN') throw new Error('Only an institute admin can remove people.');
+    const email = normaliseEmail(emailRaw);
+    const problem = assertMemberChange(loaded.config.members, email, 'remove');
+    if (problem) throw new Error(problem);
+    const member = loaded.config.members.find((item) => normaliseEmail(item.email) === email);
+    const permissionId = member?.permissionId || await this.drive.findPermission(loaded.folderId, email);
+    if (permissionId) {
+      try {
+        await this.drive.removePermission(loaded.folderId, permissionId);
+      } catch (error) {
+        if (!(error instanceof DriveError) || error.status !== 404) {
+          throw new Error('Google Drive did not remove their access to the folder, so they were kept on the list. Try again, or remove the share in Drive.');
+        }
+      }
+    }
+    const next = await this.updateInstitute(loaded, (config) => ({
+      ...config,
+      members: config.members.filter((item) => normaliseEmail(item.email) !== email),
+    }));
+    const warning = await this.writeAudit(next.config.folders.audit, {
+      id: crypto.randomUUID(),
+      at: new Date().toISOString(),
+      actorEmail: actor.email,
+      actorName: actor.name,
+      action: 'Person removed',
+      entityType: 'member',
+      entityId: email,
+      summary: `Removed ${email} from the institute and stopped sharing the folder with them. Their expense records were kept.`,
+    });
+    return { value: next, warning };
   }
 
   async uploadLogo(loaded: LoadedInstitute, prepared: PreparedFile): Promise<LoadedInstitute> {

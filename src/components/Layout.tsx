@@ -13,6 +13,7 @@ export function Layout({
   unread,
   showReports,
   showAdmin,
+  showAdd,
   children,
 }: {
   instituteId: string;
@@ -22,6 +23,7 @@ export function Layout({
   unread: number;
   showReports: boolean;
   showAdmin: boolean;
+  showAdd: boolean;
   children: ReactNode;
 }) {
   const { user } = useAuth();
@@ -30,7 +32,7 @@ export function Layout({
   const links = [
     { to: root, label: 'Dashboard', end: true },
     { to: `${root}/expenses`, label: 'Expenses', end: false },
-    { to: `${root}/expenses/new`, label: 'Add expense', end: true },
+    ...(showAdd ? [{ to: `${root}/expenses/new`, label: 'Add expense', end: true }] : []),
     ...(showReports ? [{ to: `${root}/reports`, label: 'Reports', end: true }] : []),
     { to: `${root}/notifications`, label: unread ? `Notifications (${unread})` : 'Notifications', end: true },
     ...(showAdmin ? [
@@ -72,7 +74,8 @@ export function Layout({
       <nav className="tabbar" aria-label="Primary">
         <NavLink to={root} end className={({ isActive }) => (isActive ? 'active' : '')}>Home</NavLink>
         <NavLink to={`${root}/expenses`} className={({ isActive }) => (isActive ? 'active' : '')}>Bills</NavLink>
-        <NavLink to={`${root}/expenses/new`} className={({ isActive }) => (isActive ? 'active' : '')}>Add</NavLink>
+        {showAdd ? <NavLink to={`${root}/expenses/new`} className={({ isActive }) => (isActive ? 'active' : '')}>Add</NavLink> : null}
+        {!showAdd && showReports ? <NavLink to={`${root}/reports`} className={({ isActive }) => (isActive ? 'active' : '')}>Reports</NavLink> : null}
         <NavLink to={`${root}/notifications`} className={({ isActive }) => (isActive ? 'active' : '')}>Alerts</NavLink>
         <button type="button" onClick={() => setMore(true)}>More</button>
       </nav>
@@ -80,9 +83,9 @@ export function Layout({
         <Modal title="More" onClose={() => setMore(false)}>
           <div className="stack">
             {links.map((link) => (
-              <Link key={link.to} to={link.to} onClick={() => setMore(false)}>{link.label}</Link>
+              <Link className="menu-link" key={link.to} to={link.to} onClick={() => setMore(false)}>{link.label}</Link>
             ))}
-            <Link to="/institutes" onClick={() => setMore(false)}>Switch institute</Link>
+            <Link className="menu-link" to="/institutes" onClick={() => setMore(false)}>Switch institute</Link>
             <button className="btn quiet" type="button" onClick={() => void signOut()}>Sign out</button>
           </div>
         </Modal>

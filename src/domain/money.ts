@@ -75,6 +75,14 @@ function outstandingOf(row: MoneyRow): number {
   return Math.max(0, row.amountPaise - row.reimbursedPaise);
 }
 
+export function expenseMonth(row: Pick<MoneyRow, 'purchaseDate' | 'submittedAt'>): string {
+  return (row.purchaseDate || row.submittedAt).slice(0, 7);
+}
+
+export function currentMonthKey(now = new Date()): string {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
+
 export function summarize(rows: MoneyRow[], now = new Date()): MoneySummary {
   const active = rows.filter((row) => row.status !== 'REJECTED');
   const spentPaise = active.reduce((sum, row) => sum + row.amountPaise, 0);
@@ -105,7 +113,7 @@ export function summarize(rows: MoneyRow[], now = new Date()): MoneySummary {
     monthKeys.push(key);
   }
   const byMonth = monthKeys.map((key) => {
-    const matching = active.filter((row) => (row.purchaseDate || row.submittedAt).slice(0, 7) === key);
+    const matching = active.filter((row) => expenseMonth(row) === key);
     return {
       key,
       count: matching.length,

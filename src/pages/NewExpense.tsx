@@ -71,7 +71,7 @@ export function NewExpense() {
           <p className="lede">It starts as pending review. A finance head has to record the payment later. Submitting does not reimburse you.</p>
         </div>
       </div>
-      {!allowed ? <Banner tone="warn">New expenses are paused while the institute is inactive, or your access is inactive.</Banner> : null}
+      {!allowed ? <Banner tone="warn">{actor.role === 'ACCOUNTS' ? 'Accounts / viewer can see expenses and record a payment after review. This role cannot submit a bill.' : 'New expenses are paused while the institute is inactive, or your access is inactive.'}</Banner> : null}
       {prefill?.from ? <Banner>This is a new submission based on {prefill.from}. The rejected expense stays in the record.</Banner> : null}
       {error ? <Banner tone="bad">{error}</Banner> : null}
       <form
@@ -168,7 +168,10 @@ export function NewExpense() {
             )}
             <p>{prepared.note}</p>
             <p className="fine">Original {formatBytes(prepared.originalBytes)} · file to store {formatBytes(prepared.storedBytes)}. {loaded.config.retainOriginals && prepared.compressed ? 'The original file is uploaded as well, for the audit trail.' : 'Only this version is uploaded.'}</p>
-            <button className="btn quiet small" type="button" onClick={() => { URL.revokeObjectURL(prepared.previewUrl); previewRef.current = ''; setPrepared(null); setOriginal(null); }}>Remove file</button>
+            <div className="btn-row">
+              <a className="btn quiet small" href={prepared.previewUrl} download={prepared.fileName}>Download</a>
+              <button className="btn quiet small" type="button" onClick={() => { URL.revokeObjectURL(prepared.previewUrl); previewRef.current = ''; setPrepared(null); setOriginal(null); }}>Remove file</button>
+            </div>
           </div>
         ) : null}
         <div className="btn-row">

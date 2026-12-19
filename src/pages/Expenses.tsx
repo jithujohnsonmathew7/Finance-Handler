@@ -4,7 +4,7 @@ import { ExpenseRows } from '../components/ExpenseRows';
 import { Empty, Title } from '../components/ui';
 import { formatINR } from '../domain/money';
 import { parseRupeesToPaise } from '../domain/money';
-import { canViewAll } from '../domain/permissions';
+import { canSubmit, canViewAll } from '../domain/permissions';
 import { EXPENSE_STATUSES, STATUS_LABEL, type ExpenseStatus } from '../domain/types';
 import { useInstitute, visibleTo } from '../institute/InstituteState';
 
@@ -57,7 +57,7 @@ export function Expenses() {
           <p className="eyebrow">{canViewAll(actor.role) ? 'Everyone in the institute' : 'Only your submissions'}</p>
           <h1>Expenses</h1>
         </div>
-        <Link className="btn" to={`/i/${loaded.folderId}/expenses/new`}>Add expense</Link>
+        {canSubmit(actor.role, true) ? <Link className="btn" to={`/i/${loaded.folderId}/expenses/new`}>Add expense</Link> : null}
       </div>
       <div className="tabs">
         {TABS.map((tab) => (

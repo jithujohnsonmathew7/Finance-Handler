@@ -41,6 +41,7 @@ export function formatBytes(bytes: number): string {
 export function roleLabel(role: string): string {
   if (role === 'ADMIN') return 'Institute admin';
   if (role === 'FINANCE_HEAD') return 'Finance head';
+  if (role === 'ACCOUNTS') return 'Accounts / viewer';
   if (role === 'USER') return 'Member';
   if (role === 'BLOCKED') return 'No access';
   return role;

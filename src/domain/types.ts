@@ -18,7 +18,7 @@ export const PAYMENT_METHODS = [
 
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number]['id'];
 
-export type MemberRole = 'ADMIN' | 'FINANCE_HEAD' | 'USER';
+export type MemberRole = 'ADMIN' | 'FINANCE_HEAD' | 'ACCOUNTS' | 'USER';
 
 export type AppRole = MemberRole | 'BLOCKED';
 

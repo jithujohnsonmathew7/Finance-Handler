@@ -1,5 +1,5 @@
 import { formatINR, parseRupeesToPaise } from './money';
-import { isFinance, normaliseEmail } from './permissions';
+import { canViewAll, isAccounts, isFinance, normaliseEmail } from './permissions';
 import {
   PAYMENT_METHODS,
   type ActionRequest,
@@ -44,6 +44,7 @@ function pushMessage(expense: ExpenseRecord, message: ExpenseMessage) {
 export function actionsFor(expense: ExpenseRecord, actor: Actor): ActionType[] {
   if (actor.role === 'BLOCKED') return [];
   const finance = isFinance(actor.role);
+  const accounts = isAccounts(actor.role);
   const submitter = normaliseEmail(actor.email) === normaliseEmail(expense.submittedBy.email);
   const reviewer = expense.review.startedByEmail;
   const isReviewer = reviewer ? normaliseEmail(reviewer) === normaliseEmail(actor.email) : false;
@@ -60,6 +61,8 @@ export function actionsFor(expense: ExpenseRecord, actor: Actor): ActionType[] {
     out.add('reimburse');
   }
 
+  if (accounts && expense.status === 'IN_REVIEW') out.add('reimburse');
+
   const canDecide = finance && (!lockedByOther || admin);
   if (canDecide && ['PENDING_REVIEW', 'IN_REVIEW', 'NEEDS_INFORMATION'].includes(expense.status)) {
     out.add('reject');
@@ -73,7 +76,7 @@ export function actionsFor(expense: ExpenseRecord, actor: Actor): ActionType[] {
 }
 
 export function visibleMessages(expense: ExpenseRecord, role: Actor['role']): ExpenseMessage[] {
-  if (isFinance(role)) return expense.messages;
+  if (canViewAll(role)) return expense.messages;
   return expense.messages.filter((message) => message.visibility === 'public');
 }
 
