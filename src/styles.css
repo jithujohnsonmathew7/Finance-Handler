@@ -143,6 +143,8 @@ h3 { font-size: 1.15rem; margin: 0; }
   padding: 1rem 1.3rem 0;
 }
 .who { display: flex; align-items: center; gap: 0.7rem; }
+.avatar-link { display: inline-flex; border-radius: 50%; text-decoration: none; }
+.avatar-link:focus-visible { outline: 2px solid var(--spruce); outline-offset: 2px; }
 .avatar, .avatar-lg {
   width: 36px;
   height: 36px;
@@ -167,6 +169,13 @@ h3 { font-size: 1.15rem; margin: 0; }
 .page-head { margin-bottom: 1rem; }
 .toolbar, .filters, .inline { align-items: center; flex-wrap: wrap; }
 .filters { margin: 0.6rem 0 1rem; }
+.filters input, .filters select {
+  width: auto;
+  min-width: 9.5rem;
+  flex: 1 1 9.5rem;
+}
+.filters .grow { flex: 2 1 18rem; min-width: 16rem; }
+.filters .btn { flex: 0 0 auto; }
 .grow { flex: 1; min-width: 180px; }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; }
@@ -390,6 +399,7 @@ button.bar-row:focus-visible { outline: 2px solid var(--spruce); outline-offset:
   .page-head .btn { width: 100%; }
   .grid-2, .donut-wrap { grid-template-columns: 1fr; }
   .filters > * { flex: 1 1 100%; min-width: 0; }
+  .filters input, .filters select, .filters .grow { width: 100%; min-width: 0; }
   .person { flex-direction: column; align-items: stretch; }
   .person-actions { flex-wrap: wrap; width: 100%; justify-content: flex-start; }
   .person-actions select { flex: 1 1 12rem; width: auto; min-width: 0; }

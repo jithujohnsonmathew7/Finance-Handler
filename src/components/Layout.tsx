@@ -40,7 +40,6 @@ export function Layout({
       { to: `${root}/audit`, label: 'Audit log', end: true },
       { to: `${root}/settings`, label: 'Settings', end: true },
     ] : []),
-    { to: `${root}/profile`, label: 'Profile', end: true },
   ];
   return (
     <div className="shell">
@@ -67,7 +66,9 @@ export function Layout({
           </div>
           <div className="who">
             <Link className="btn quiet small" to={`${root}/notifications`}>{unread ? `${unread} new` : 'Alerts'}</Link>
-            {user?.picture ? <img className="avatar" src={user.picture} alt="" /> : <span className="avatar">{user?.name.slice(0, 1)}</span>}
+            <Link className="avatar-link" to={`${root}/profile`} aria-label="Open profile">
+              {user?.picture ? <img className="avatar" src={user.picture} alt="" /> : <span className="avatar">{user?.name.slice(0, 1) || '?'}</span>}
+            </Link>
           </div>
         </header>
         <main id="content" className="content">{children}</main>
