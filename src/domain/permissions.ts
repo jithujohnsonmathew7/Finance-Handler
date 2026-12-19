@@ -60,6 +60,16 @@ export function canViewExpense(actor: Actor, expense: Pick<ExpenseRecord, 'submi
   return normaliseEmail(actor.email) === normaliseEmail(expense.submittedBy.email);
 }
 
+export function canEditExpense(
+  actor: Actor,
+  expense: Pick<ExpenseRecord, 'submittedBy' | 'status'>,
+  instituteActive: boolean,
+): boolean {
+  if (!instituteActive || actor.role === 'BLOCKED') return false;
+  if (normaliseEmail(actor.email) !== normaliseEmail(expense.submittedBy.email)) return false;
+  return expense.status === 'PENDING_REVIEW' || expense.status === 'NEEDS_INFORMATION';
+}
+
 export function activeAdmins(members: Member[]): Member[] {
   return members.filter((member) => member.role === 'ADMIN' && member.status === 'active');
 }

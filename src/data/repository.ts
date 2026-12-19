@@ -1,7 +1,7 @@
 import { formatINR } from '../domain/money';
 import { todayISO } from '../domain/format';
 import { clip, createExpenseNumber, escapeDriveQuery, notificationFileName } from '../domain/ids';
-import { activeAdmins, assertMemberChange, canSaveReports, canSubmit, isEmail, normaliseEmail, resolveRole } from '../domain/permissions';
+import { activeAdmins, assertMemberChange, canEditExpense, canSaveReports, canSubmit, isEmail, normaliseEmail, resolveRole } from '../domain/permissions';
 import { expenseAppProperties, listItemFromExpense, listItemFromProperties } from '../domain/props';
 import {
   DEFAULT_CATEGORIES,
@@ -498,6 +498,125 @@ export class Repository {
     throw new ConflictError();
   }
 
+  async updateExpense(input: {
+    loaded: LoadedInstitute;
+    actor: Actor;
+    fileId: string;
+    amountPaise: number;
+    purpose: string;
+    billNumber: string;
+    purchaseDate: string;
+    vendorName: string;
+    category: string;
+    notes: string;
+    prepared: PreparedFile | null;
+    originalFile: File | null;
+  }): Promise<SaveResult<LoadedExpense>> {
+    if (input.loaded.config.status !== 'active') throw new Error('This institute is inactive, so expenses cannot be edited.');
+    let latest = await this.getExpense(input.fileId);
+    if (latest.expense.instituteId !== input.loaded.folderId) {
+      throw new Error('This expense belongs to a different institute.');
+    }
+    if (!canEditExpense(input.actor, latest.expense, true)) {
+      throw new Error('You can edit this expense only while it is pending review or waiting for information.');
+    }
+    const uploaded: string[] = [];
+    try {
+      let attachment = latest.expense.attachment;
+      if (input.prepared) {
+        const monthIndex = Number(input.purchaseDate.slice(5, 7)) - 1;
+        const yearFolder = await this.drive.ensureFolder(input.loaded.config.folders.receipts, input.purchaseDate.slice(0, 4), 'year');
+        const monthFolder = await this.drive.ensureFolder(
+          yearFolder,
+          `${input.purchaseDate.slice(5, 7)} ${MONTHS[monthIndex] || ''}`.trim(),
+          'month',
+        );
+        const stored = await this.drive.upload({
+          name: `${latest.expense.expenseNumber}-edited-${input.prepared.fileName}`,
+          parentId: monthFolder,
+          blob: input.prepared.blob,
+          mimeType: input.prepared.mimeType,
+          appProperties: { fh: 'receipt', no: latest.expense.expenseNumber },
+        });
+        uploaded.push(stored.id);
+        let originalId = attachment.originalDriveFileId;
+        if (input.originalFile && input.prepared.compressed) {
+          const extension = input.originalFile.name.split('.').pop()?.toLowerCase() || 'bin';
+          const original = await this.drive.upload({
+            name: `${latest.expense.expenseNumber}-edited-original.${extension}`,
+            parentId: monthFolder,
+            blob: input.originalFile,
+            mimeType: input.originalFile.type || 'application/octet-stream',
+            appProperties: { fh: 'receipt-original', no: latest.expense.expenseNumber },
+          });
+          originalId = original.id;
+          uploaded.push(original.id);
+        }
+        attachment = {
+          driveFileId: stored.id,
+          originalFileName: input.prepared.fileName,
+          storedFileName: `${latest.expense.expenseNumber}-edited-${input.prepared.fileName}`,
+          mimeType: input.prepared.mimeType,
+          originalBytes: input.prepared.originalBytes,
+          storedBytes: input.prepared.storedBytes,
+          compressed: input.prepared.compressed,
+          compressionNote: input.prepared.note,
+          originalDriveFileId: originalId,
+        };
+      }
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        if (!canEditExpense(input.actor, latest.expense, true)) {
+          throw new Error('You can edit this expense only while it is pending review or waiting for information.');
+        }
+        const now = new Date().toISOString();
+        const next: ExpenseRecord = {
+          ...latest.expense,
+          amountPaise: input.amountPaise,
+          purpose: input.purpose.trim(),
+          billNumber: input.billNumber.trim(),
+          purchaseDate: input.purchaseDate,
+          vendorName: input.vendorName.trim(),
+          category: input.category,
+          notes: input.notes.trim(),
+          attachment,
+          updatedAt: now,
+          version: latest.expense.version + 1,
+          history: [...latest.expense.history, {
+            at: now,
+            byEmail: input.actor.email,
+            byName: input.actor.name,
+            action: 'Edited',
+            from: latest.expense.status,
+            to: latest.expense.status,
+            remarks: input.prepared ? 'Updated the expense and replaced the bill.' : 'Updated the expense details.',
+          }],
+        };
+        try {
+          const file = await this.drive.upload({
+            fileId: input.fileId,
+            name: `${next.expenseNumber}.json`,
+            blob: jsonBlob(next),
+            mimeType: 'application/json',
+            appProperties: expenseAppProperties(next),
+            version: latest.version,
+          });
+          const warning = await this.recordExpenseEvent(input.loaded, input.actor, latest.expense, next, 'edited', input.fileId);
+          return { value: { fileId: file.id, version: file.version || '', expense: next }, warning };
+        } catch (error) {
+          if (error instanceof ConflictError && attempt === 0) {
+            latest = await this.getExpense(input.fileId);
+            continue;
+          }
+          throw error;
+        }
+      }
+      throw new ConflictError();
+    } catch (error) {
+      await Promise.all(uploaded.map((id) => this.drive.trash(id).catch(() => undefined)));
+      throw error;
+    }
+  }
+
   async replaceReceipt(
     loaded: LoadedInstitute,
     current: LoadedExpense,
@@ -967,6 +1086,16 @@ export class Repository {
         memberMessage: `${number} is back in the review queue.`,
         financeTitle: 'Information provided',
         financeMessage: `${next.submittedBy.name} replied on ${number}.`,
+      };
+    }
+    if (kind === 'edited') {
+      return {
+        title: 'Expense edited',
+        audit: `${next.submittedBy.name} edited ${number}. It is now ${amount}.`,
+        memberTitle: 'Expense edited',
+        memberMessage: `${number} was updated.`,
+        financeTitle: 'Expense edited',
+        financeMessage: `${next.submittedBy.name} edited ${number}. It is now ${amount}.`,
       };
     }
     if (kind === 'reimburse' && next.reimbursement) {

@@ -27,7 +27,7 @@ A second institute, even one created by the same person, is a different folder. 
 | Institute admin | The creator, or an admin invite | Manage people, settings, audit, and everything a finance head can do |
 | Finance head | Admin invite | See every expense in the institute, review, reject, ask for information, record a payment, export reports |
 | Accounts / viewer | Admin invite | See every expense, download bills and reports, and record a payment after a finance head has started the review |
-| Member | Admin invite, or first visit after the folder is shared | Submit expenses and see only their own |
+| Member | Admin invite, or first visit after the folder is shared | Submit expenses, edit their own while they are pending review or waiting for information, and see only their own |
 | Platform admin | Optional build-time email list | Treated as an institute admin on folders already shared with that Google account |
 
 Finance heads can submit their own expenses. Recording a payment does not move money. Two finance heads cannot record a payment on the same expense at the same time: the first person to start a review holds it, and the other must choose **Take over review**. Saves use the Drive file version, so a conflicting update asks you to reload.

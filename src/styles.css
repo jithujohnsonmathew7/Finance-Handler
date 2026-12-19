@@ -318,6 +318,10 @@ button.bar-row:focus-visible { outline: 2px solid var(--spruce); outline-offset:
 .swatch { width: 0.7rem; height: 0.7rem; border-radius: 99px; display: inline-block; margin-right: 0.3rem; }
 .donut-wrap { display: grid; grid-template-columns: 140px 1fr; gap: 0.6rem; align-items: center; }
 .person { display: flex; justify-content: space-between; gap: 0.8rem; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
+.person > div:first-child { min-width: 0; }
+.person .fine { overflow-wrap: anywhere; }
+.person-actions { flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.person-actions select { width: auto; min-width: 12.5rem; max-width: 100%; padding: 0.45rem 0.7rem; flex: 0 0 auto; }
 .checks { display: flex; gap: 1rem; flex-wrap: wrap; margin: 0.4rem 0 0.8rem; }
 .checks label { display: flex; gap: 0.4rem; align-items: center; }
 
@@ -383,8 +387,8 @@ button.bar-row:focus-visible { outline: 2px solid var(--spruce); outline-offset:
   .grid-2, .donut-wrap { grid-template-columns: 1fr; }
   .filters > * { flex: 1 1 100%; min-width: 0; }
   .person { flex-direction: column; align-items: stretch; }
-  .person .btn-row { display: flex; flex-wrap: wrap; width: 100%; }
-  .person select { flex: 1 1 12rem; width: auto; min-width: 0; }
+  .person-actions { flex-wrap: wrap; width: 100%; justify-content: flex-start; }
+  .person-actions select { flex: 1 1 12rem; width: auto; min-width: 0; }
   .checks label { align-items: flex-start; }
   .auth-card .btn { width: 100%; }
   .menu-link {

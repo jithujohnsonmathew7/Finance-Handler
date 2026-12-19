@@ -4,7 +4,7 @@ import { Banner, Field, Loader, Modal, StatusBadge, Title, errorText } from '../
 import { isPartial } from '../components/ExpenseRows';
 import { formatBytes, formatDate, formatDateTime, todayISO } from '../domain/format';
 import { formatINR, parseRupeesToPaise } from '../domain/money';
-import { canViewExpense } from '../domain/permissions';
+import { canEditExpense, canViewExpense } from '../domain/permissions';
 import { PAYMENT_METHODS, type PaymentMethod } from '../domain/types';
 import type { LoadedExpense } from '../data/repository';
 import { actionsFor, visibleMessages } from '../domain/workflow';
@@ -133,6 +133,9 @@ export function ExpenseDetail() {
             {actions.includes('request_info') ? <button className="btn quiet" type="button" onClick={() => setDialog('info')}>Request information</button> : null}
             {actions.includes('reject') ? <button className="btn danger" type="button" onClick={() => setDialog('reject')}>Reject</button> : null}
             {actions.includes('release_review') ? <button className="btn quiet" type="button" disabled={busy} onClick={() => void run(() => repository.act(loaded, expenseId, { type: 'release_review' }, actor).then((saved) => { flash(saved.warning || 'Returned to the pending queue.'); }))}>Return to pending</button> : null}
+            {canEditExpense(actor, expense, loaded.config.status === 'active') ? (
+              <Link className="btn quiet" to={`/i/${loaded.folderId}/expenses/${expenseId}/edit`}>Edit expense</Link>
+            ) : null}
             {actions.includes('provide_info') ? <button className="btn" type="button" onClick={() => setDialog('reply')}>Send information</button> : null}
             {actions.includes('add_internal_note') ? <button className="btn quiet" type="button" onClick={() => setDialog('note')}>Internal note</button> : null}
             {expense.status === 'REJECTED' && actor.email.toLowerCase() === expense.submittedBy.email.toLowerCase() ? (

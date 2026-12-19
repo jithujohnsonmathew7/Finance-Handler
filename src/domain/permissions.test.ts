@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assertMemberChange, canExport, canSaveReports, canSubmit, canViewExpense, resolveRole } from './permissions';
+import { assertMemberChange, canEditExpense, canExport, canSaveReports, canSubmit, canViewExpense, resolveRole } from './permissions';
 import { DEFAULT_CATEGORIES, type InstituteConfig } from './types';
 
 const config: InstituteConfig = {
@@ -53,5 +53,16 @@ describe('roles', () => {
     expect(canSaveReports('FINANCE_HEAD')).toBe(true);
     expect(canSubmit('ACCOUNTS', true)).toBe(false);
     expect(canSubmit('USER', true)).toBe(true);
+  });
+
+  it('lets the submitter edit only while the expense is still open for changes', () => {
+    const member = { email: 'member@example.com', name: 'Member', role: 'USER' as const };
+    const pending = { submittedBy: { email: 'member@example.com', name: 'Member' }, status: 'PENDING_REVIEW' as const };
+    expect(canEditExpense(member, pending, true)).toBe(true);
+    expect(canEditExpense(member, { ...pending, status: 'NEEDS_INFORMATION' }, true)).toBe(true);
+    expect(canEditExpense(member, { ...pending, status: 'IN_REVIEW' }, true)).toBe(false);
+    expect(canEditExpense(member, { ...pending, status: 'REIMBURSED' }, true)).toBe(false);
+    expect(canEditExpense({ ...member, email: 'other@example.com' }, pending, true)).toBe(false);
+    expect(canEditExpense(member, pending, false)).toBe(false);
   });
 });

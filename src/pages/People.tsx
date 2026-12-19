@@ -62,7 +62,7 @@ export function People() {
               <strong>{member.name}</strong>
               <div className="fine">{member.email} · {roleLabel(member.role)} · {member.status}</div>
             </div>
-            <div className="btn-row">
+            <div className="btn-row person-actions">
               <select
                 aria-label={`Role for ${member.email}`}
                 value={member.role}

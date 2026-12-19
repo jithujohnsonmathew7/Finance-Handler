@@ -8,6 +8,7 @@ import { Dashboard } from './pages/Dashboard';
 import { ExpenseDetail } from './pages/ExpenseDetail';
 import { Expenses } from './pages/Expenses';
 import { Institutes } from './pages/Institutes';
+import { EditExpense } from './pages/EditExpense';
 import { NewExpense } from './pages/NewExpense';
 import { Notifications } from './pages/Notifications';
 import { People } from './pages/People';
@@ -38,6 +39,7 @@ export function App() {
             <Route index element={<Dashboard />} />
             <Route path="expenses" element={<Expenses />} />
             <Route path="expenses/new" element={<NewExpense />} />
+            <Route path="expenses/:expenseId/edit" element={<EditExpense />} />
             <Route path="expenses/:expenseId" element={<ExpenseDetail />} />
             <Route path="reports" element={<Reports />} />
             <Route path="notifications" element={<Notifications />} />
