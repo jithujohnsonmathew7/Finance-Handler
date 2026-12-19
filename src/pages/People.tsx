@@ -80,14 +80,14 @@ export function People() {
                 <option value="ADMIN">Admin</option>
               </select>
               {member.status === 'active' ? (
-                <button className="btn quiet small" type="button" onClick={() => {
+                <button className="btn quiet small person-toggle" type="button" onClick={() => {
                   repository.changeMember(loaded, actor, member.email, { status: 'inactive' }).then((saved) => {
                     setLoaded(saved.value);
                     flash(saved.warning || `${member.email} is inactive.`);
                   }).catch((caught) => setError(errorText(caught)));
                 }}>Deactivate</button>
               ) : (
-                <button className="btn small" type="button" onClick={() => {
+                <button className="btn small person-toggle" type="button" onClick={() => {
                   repository.changeMember(loaded, actor, member.email, { status: 'active' }).then((saved) => {
                     setLoaded(saved.value);
                     flash(saved.warning || `${member.email} is active again.`);

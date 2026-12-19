@@ -322,6 +322,7 @@ button.bar-row:focus-visible { outline: 2px solid var(--spruce); outline-offset:
 .person .fine { overflow-wrap: anywhere; }
 .person-actions { flex-wrap: wrap; align-items: center; justify-content: flex-end; }
 .person-actions select { width: auto; min-width: 12.5rem; max-width: 100%; padding: 0.45rem 0.7rem; flex: 0 0 auto; }
+.person-toggle { min-width: 7.5rem; min-height: 2.2rem; border: 1px solid transparent; }
 .checks { display: flex; gap: 1rem; flex-wrap: wrap; margin: 0.4rem 0 0.8rem; }
 .checks label { display: flex; gap: 0.4rem; align-items: center; }
 
