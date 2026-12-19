@@ -15,8 +15,7 @@ export function SignIn() {
     <div className="auth">
       <Title>Sign in</Title>
       <section className="auth-card">
-        <div className="mark" aria-hidden="true">₹</div>
-        <p className="eyebrow">Finance Handler</p>
+        <img className="brand-logo" src="./logo.png" alt="Finance Handler" />
         <h1>Bills in. Reimbursements recorded.</h1>
         <p className="lede">
           A member submits a receipt. A finance head reviews it. When the money has actually been paid, the finance head records that payment. Nothing here sends money.

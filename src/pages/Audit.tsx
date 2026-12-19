@@ -37,7 +37,8 @@ export function Audit() {
       </div>
       {error ? <Banner tone="bad">{error}</Banner> : null}
       {loading ? <Loader label="Reading the audit folder…" /> : null}
-      {!loading && events.length === 0 ? <Empty title="No audit events yet" /> : (
+      {!loading && events.length === 0 ? <Empty title="No audit events yet" /> : null}
+      {!loading && events.length > 0 ? (
         <ol className="history">
           {events.map((event) => (
             <li key={event.id}>
@@ -47,7 +48,7 @@ export function Audit() {
             </li>
           ))}
         </ol>
-      )}
+      ) : null}
     </>
   );
 }

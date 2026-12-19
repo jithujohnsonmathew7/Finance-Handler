@@ -12,8 +12,7 @@ export function PublicHome() {
     <div className="auth">
       <Title>Home</Title>
       <section className="auth-card public-home">
-        <div className="mark" aria-hidden="true">₹</div>
-        <p className="eyebrow">Finance Handler</p>
+        <img className="brand-logo" src="./logo.png" alt="Finance Handler" />
         <h1>Bills in. Reimbursements recorded.</h1>
         <p className="lede">
           Finance Handler is for institutes, churches, and other organisations. A member submits a bill. A finance head reviews it. When the money has already been paid, the payment is recorded. The app does not send money.

@@ -1,11 +1,16 @@
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
-import { pendingCount, subscribePending } from '../lib/pending';
+import { beginPageLoad, endPageLoad, pageLoadCount, pendingCount, showApiLoader, subscribePending } from '../lib/pending';
 import { STATUS_LABEL, type ExpenseStatus } from '../domain/types';
+import { LedgerLoader } from './LedgerLoader';
 
 export function Loader({ label }: { label: string }) {
+  useEffect(() => {
+    beginPageLoad();
+    return () => endPageLoad();
+  }, []);
   return (
     <div className="loading" role="status" aria-live="polite">
-      <span className="spinner" aria-hidden="true" />
+      <LedgerLoader />
       <span>{label}</span>
     </div>
   );
@@ -13,11 +18,12 @@ export function Loader({ label }: { label: string }) {
 
 export function ApiLoader() {
   const pending = useSyncExternalStore(subscribePending, pendingCount);
-  if (pending === 0) return null;
+  const pageLoads = useSyncExternalStore(subscribePending, pageLoadCount);
+  if (!showApiLoader(pending, pageLoads)) return null;
   return (
     <div className="api-loader" role="status" aria-live="polite" aria-label="Loading">
       <div className="spinner-card">
-        <span className="spinner" aria-hidden="true" />
+        <LedgerLoader compact />
         <span>Please wait…</span>
       </div>
     </div>

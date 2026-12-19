@@ -46,7 +46,7 @@ export function Layout({
       <a className="skip" href="#content">Skip to content</a>
       <aside className="side">
         <Link className="brand" to="/institutes">
-          {logoUrl ? <img className="avatar" src={logoUrl} alt="" /> : <span className="mark">₹</span>}
+          {logoUrl ? <img className="avatar" src={logoUrl} alt="" /> : <img className="brand-mark" src="./logo-mark.png" alt="" />}
           <span><strong>{name}</strong><span>{roleLabel(role)}</span></span>
         </Link>
         {links.map((link) => (
