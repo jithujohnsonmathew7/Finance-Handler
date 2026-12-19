@@ -197,14 +197,36 @@ h3 { font-size: 1.15rem; margin: 0; }
 }
 .page-head { margin-bottom: 1rem; }
 .toolbar, .filters, .inline { align-items: center; flex-wrap: wrap; }
-.filters { margin: 0.6rem 0 1rem; }
+.filters { margin: 0.6rem 0 1rem; justify-content: flex-start; }
 .filters input, .filters select {
   width: auto;
   min-width: 9.5rem;
-  flex: 1 1 9.5rem;
+  flex: 0 1 10.5rem;
+  height: 2.85rem;
+  border: 1px solid #ddcfbe;
+  border-radius: 12px;
+  background-color: white;
+  padding: 0.7rem 0.8rem;
+  font-size: 16px;
+  line-height: 1.2;
 }
-.filters .grow { flex: 2 1 18rem; min-width: 16rem; }
-.filters .btn { flex: 0 0 auto; }
+.filters select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.1rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%236e655c' d='M1.2 1.2 6 6l4.8-4.8 1.2 1.2L6 8.4 0 2.4z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.8rem center;
+  background-size: 0.75rem;
+}
+.filters input:focus, .filters select:focus {
+  outline: none;
+  border-color: var(--spruce);
+  box-shadow: 0 0 0 3px rgba(15, 92, 76, 0.16);
+}
+.filters .grow { flex: 1 1 18rem; min-width: 16rem; }
+.filters select[aria-label="Sort expenses"] { flex: 0 1 16rem; max-width: 18rem; }
+.filters .btn { flex: 0 0 auto; height: 2.85rem; }
 .grow { flex: 1; min-width: 180px; }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; }
@@ -426,8 +448,16 @@ button.bar-row:focus-visible { outline: 2px solid var(--spruce); outline-offset:
   .page-head .btn, .page-head .btn-row { align-self: stretch; }
   .page-head .btn { width: 100%; }
   .grid-2, .donut-wrap { grid-template-columns: 1fr; }
-  .filters > * { flex: 1 1 100%; min-width: 0; }
-  .filters input, .filters select, .filters .grow { width: 100%; min-width: 0; }
+  .filters > input,
+  .filters > select,
+  .filters > .grow,
+  .filters > .btn,
+  .filters > select[aria-label="Sort expenses"] {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
   .person { flex-direction: column; align-items: stretch; }
   .person-actions { flex-wrap: wrap; width: 100%; justify-content: flex-start; }
   .person-actions select { flex: 1 1 12rem; width: auto; min-width: 0; }
