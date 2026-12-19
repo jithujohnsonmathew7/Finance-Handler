@@ -22,10 +22,8 @@ export function ApiLoader() {
   if (!showApiLoader(pending, pageLoads)) return null;
   return (
     <div className="api-loader" role="status" aria-live="polite" aria-label="Loading">
-      <div className="spinner-card">
-        <LedgerLoader compact />
-        <span>Please wait…</span>
-      </div>
+      <LedgerLoader />
+      <span>Please wait…</span>
     </div>
   );
 }
