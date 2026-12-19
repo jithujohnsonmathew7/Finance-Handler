@@ -143,6 +143,35 @@ h3 { font-size: 1.15rem; margin: 0; }
   padding: 1rem 1.3rem 0;
 }
 .who { display: flex; align-items: center; gap: 0.7rem; }
+.alert-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+.alert-link:focus-visible { outline: 2px solid var(--spruce); outline-offset: 2px; }
+.alert-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.28rem;
+  border-radius: 999px;
+  background: var(--clay);
+  color: white;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.15rem;
+  text-align: center;
+}
 .avatar-link { display: inline-flex; border-radius: 50%; text-decoration: none; }
 .avatar-link:focus-visible { outline: 2px solid var(--spruce); outline-offset: 2px; }
 .avatar, .avatar-lg {
@@ -392,7 +421,6 @@ button.bar-row:focus-visible { outline: 2px solid var(--spruce); outline-offset:
     white-space: nowrap;
   }
   .who { flex-shrink: 0; }
-  .who .btn { white-space: nowrap; }
   h1 { font-size: 1.85rem; }
   .page-head, .split { flex-direction: column; align-items: stretch; }
   .page-head .btn, .page-head .btn-row { align-self: stretch; }

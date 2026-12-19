@@ -65,7 +65,19 @@ export function Layout({
             <div className="fine">{roleLabel(role)}</div>
           </div>
           <div className="who">
-            <Link className="btn quiet small" to={`${root}/notifications`}>{unread ? `${unread} new` : 'Alerts'}</Link>
+            <Link
+              className="alert-link"
+              to={`${root}/notifications`}
+              aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
+            >
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M12 22a2.4 2.4 0 0 0 2.4-2.4h-4.8A2.4 2.4 0 0 0 12 22Zm7.2-6.1V11a7.2 7.2 0 0 0-5.5-7V3.2a1.7 1.7 0 1 0-3.4 0V4A7.2 7.2 0 0 0 4.8 11v4.9L3 17.7V19h18v-1.3l-1.8-1.8Z"
+                />
+              </svg>
+              {unread > 0 ? <span className="alert-count">{unread > 99 ? '99+' : unread}</span> : null}
+            </Link>
             <Link className="avatar-link" to={`${root}/profile`} aria-label="Open profile">
               {user?.picture ? <img className="avatar" src={user.picture} alt="" /> : <span className="avatar">{user?.name.slice(0, 1) || '?'}</span>}
             </Link>
