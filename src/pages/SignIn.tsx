@@ -38,6 +38,8 @@ export function SignIn() {
             </button>
             <p className="fine">
               Receipts are uploaded to the institute’s own Google Drive. They are not stored on this website. Allow the sign-in pop-up. If Google says the app is unverified, click Advanced, then continue. On the Drive screen, tick the Drive checkbox if one is shown, then click Continue.
+              {' '}<a href="./privacy.html">Privacy policy</a>
+              {' · '}<a href="./terms.html">Terms of service</a>
             </p>
           </>
         ) : (

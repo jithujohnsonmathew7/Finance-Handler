@@ -57,6 +57,7 @@ export function Layout({
         ))}
         <div className="spacer" />
         <p className="fine">Bills stay in this institute’s Google Drive.</p>
+        <p className="fine"><a href="./privacy.html">Privacy policy</a></p>
       </aside>
       <div className="main">
         <header className="top">

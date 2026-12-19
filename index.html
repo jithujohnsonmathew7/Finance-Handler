@@ -3,7 +3,6 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#0f5c4c" />
     <meta
       name="description"
@@ -19,8 +18,15 @@
     />
   </head>
   <body>
-    <div id="root"></div>
-    <noscript>Finance Handler needs JavaScript to talk to Google Drive.</noscript>
+    <div id="root">
+      <main>
+        <h1>Finance Handler</h1>
+        <p>Finance Handler lets an institute collect expense bills, review them, and record reimbursements. Each institute keeps its records in its own Google Drive.</p>
+        <p>The app asks for Google sign-in and Google Drive access so it can save bills in that institute folder and open the folder for people the institute has invited. It does not send money.</p>
+        <p><a href="./privacy.html">Privacy policy</a> · <a href="./terms.html">Terms of service</a></p>
+      </main>
+    </div>
+    <noscript>Finance Handler needs JavaScript to talk to Google Drive. The privacy policy is available without signing in.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

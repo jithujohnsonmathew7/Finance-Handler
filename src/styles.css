@@ -65,6 +65,9 @@ img { max-width: 100%; }
   box-shadow: var(--shadow);
   padding: 1.6rem;
 }
+.public-home { width: min(680px, 100%); }
+.public-home h2 { margin: 1.1rem 0 0.4rem; }
+.public-home a { color: var(--spruce); }
 .mark {
   width: 44px;
   height: 44px;

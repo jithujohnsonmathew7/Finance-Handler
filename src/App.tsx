@@ -13,13 +13,14 @@ import { NewExpense } from './pages/NewExpense';
 import { Notifications } from './pages/Notifications';
 import { People } from './pages/People';
 import { Profile } from './pages/Profile';
+import { PublicHome } from './pages/PublicHome';
 import { Reports } from './pages/Reports';
 import { Settings } from './pages/Settings';
 import { SignIn } from './pages/SignIn';
 
 function Home() {
   const { user } = useAuth();
-  if (!user) return <Navigate to="/sign-in" replace />;
+  if (!user) return <PublicHome />;
   const last = localStorage.getItem('fh.lastInstitute');
   if (last) return <Navigate to={`/i/${last}`} replace />;
   return <Navigate to="/institutes" replace />;
